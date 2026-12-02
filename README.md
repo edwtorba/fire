@@ -15,12 +15,14 @@ FIRE
 
 FIRE is a standardized set of commands to run local [Drupal](https://www.drupal.org/) environments, regardless of which Docker wrapper you use ([Lando](https://lando.dev/) or [DDEV](https://ddev.com/)), and regardless of where the live site is hosted ([Pantheon](https://pantheon.io/) or [Acquia](https://www.acquia.com/solutions/drupal-hosting)).  This means that every site that you work on will use the _same_ commands for things like getting a fresh database (`fire get-db`).  This makes it quicker and easier to get new people working on any of your sites.
 
+> **Note:** This is a fork of [fourkitchens/fire](https://github.com/fourkitchens/fire), published on Packagist as [`edwtorba/fire`](https://packagist.org/packages/edwtorba/fire).
+
 # Install
 
 1. Install the FIRE Launcher on your computer (Recommended but optional)\
 https://github.com/fourkitchens/fire-launcher
 2. Install the commands package into your project\
-`composer require fourkitchens/fire --dev`
+`composer require edwtorba/fire --dev`
 3. Create your `fire.yml` config file for the project\
 `fire init`
 4. Edit `fire.yml` and adjust the configuration.
@@ -126,7 +128,7 @@ Example:
         fire composer install -- --ignore-platform-reqs
         fire composer update drupal/core -- -W
         fire composer require 'drupal/devel:^5.1'
-        fire composer require fourkitchens/fire -- --dev
+        fire composer require edwtorba/fire -- --dev
 
   - `local:drush`: Drush proxy for local envs.
 
@@ -320,7 +322,7 @@ If you need to override some of the global settings latter for a specific env yo
 
 - Install the FIRE package from the source.
 ```
-composer require fourkitchens/fire --dev --prefer-install=source
+composer require edwtorba/fire --dev --prefer-install=source
 ```
 
 If you already have FIRE installed into your project please first uninstalled it and then try the command up top again.

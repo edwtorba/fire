@@ -1,5 +1,20 @@
 {
-    "name": "fourkitchens/fire",
+    "name": "edwtorba/fire",
+    "description": "FIRE (Fast Initialization and Rebuilding of Environments): a standardized set of commands to run local Drupal environments with Lando or DDEV. Fork of fourkitchens/fire.",
+    "type": "library",
+    "keywords": [
+        "drupal",
+        "cli",
+        "robo",
+        "lando",
+        "ddev",
+        "local-development"
+    ],
+    "homepage": "https://github.com/edwtorba/fire",
+    "support": {
+        "issues": "https://github.com/edwtorba/fire/issues",
+        "source": "https://github.com/edwtorba/fire"
+    },
     "require": {
         "php": "^8.3",
         "consolidation/robo": "~5.1.0",
@@ -12,6 +27,13 @@
         "psr-4": {
             "Fire\\": "src"
         },
-        "classmap": ["src"]
+        "classmap": [
+            "src"
+        ]
+    },
+    "config": {
+        "platform": {
+            "php": "8.3.0"
+        }
     }
 }

@@ -38,7 +38,7 @@ class VrtLocalEnvConfigureCommand extends VrtBase {
       $this->taskExec('lando rebuild -y')->run();
     }
     elseif ($env === 'ddev') {
-      $this->taskExec('ddev get fourkitchens/ddev-drupal-backstop')->run();
+      $this->taskExec('ddev add-on get fourkitchens/ddev-drupal-backstop')->run();
       $this->taskExec('ddev restart')->run();
     }
     return $this->backstopTaskExec($io, 'init');

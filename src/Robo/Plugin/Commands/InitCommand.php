@@ -20,7 +20,8 @@ class InitCommand extends FireCommandBase {
    * @usage fire init
    */
   public function init(ConsoleIO $io) {
-    $firePath = $this->getVendorPath() . '/fourkitchens/fire';
+    // Package root, resolved from this file so it works under any vendor name.
+    $firePath = dirname(__DIR__, 4);
 
     $io->say('Welcome to your FIRE setup wizard, This wizard will help you to create your fire.yml file.');
 

@@ -1,4 +1,4 @@
-This project uses the [FIRE](https://github.com/fourkitchens/fire) toolkit for local development.
+This project uses the [FIRE](https://github.com/edwtorba/fire) toolkit for local development.
 
 # How to set up this site on your local machine
 1. Checkout the project's Git repository on your local machine (FIRE is ambivalent about where your Git repository is hosted).
@@ -35,4 +35,4 @@ Here we show the short-form alias.  Each of these also has a long-form full name
 * `fire xdebug:enable`
 
 # More Info
-See the [FIRE project page](https://github.com/fourkitchens/fire).
+See the [FIRE project page](https://github.com/edwtorba/fire).

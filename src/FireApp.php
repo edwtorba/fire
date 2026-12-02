@@ -15,7 +15,7 @@ use Consolidation\AnnotatedCommand\CommandFileDiscovery;
 class FireApp {
 
   const APPLICATION_NAME = 'fire';
-  const REPOSITORY = 'fourkitchens/fire';
+  const REPOSITORY = 'edwtorba/fire';
 
   use ConfigAwareTrait;
 
@@ -79,7 +79,9 @@ class FireApp {
     // Discover the class commands.
     $filesystem = new Filesystem();
     $projectCommandClasses = [];
-    $customDir = str_replace('vendor/fourkitchens/', '', __DIR__) . '/Commands/';
+    // Project-level custom commands live in <project root>/fire/src/Commands,
+    // regardless of the vendor name this package is installed under.
+    $customDir = $projectRoot . '/fire/src/Commands/';
     if ($filesystem->exists($customDir)) {
       $projectCommandClasses = $discovery->discover($customDir, '\FourKitchens\FireCustom\Commands');
     }
