@@ -30,6 +30,13 @@ class LocalLaunchCommand extends FireCommandBase {
     $env = Robo::config()->get('local_environment');
     $path = ltrim($path, '/');
 
+    // Validate first: local_environment can be unset (NULL) when neither
+    // .ddev nor .lando.yml is detected.
+    if (!in_array($env, ['ddev', 'lando'], TRUE)) {
+      $io->error('Unknown local environment. Set local_environment (ddev or lando) in fire.yml.');
+      return 1;
+    }
+
     if ($options['login']) {
       return $this->launchLogin($io, $env, $path);
     }
@@ -49,21 +56,16 @@ class LocalLaunchCommand extends FireCommandBase {
           return 1;
         }
         return $this->openUrl($path !== '' ? $url . '/' . $path : $url);
-
-      default:
-        $io->error('Unknown local environment. Set local_environment (ddev or lando) in fire.yml.');
-        return 1;
     }
   }
 
   /**
    * Opens a one-time login link, optionally redirecting to a path.
+   *
+   * @param string $env
+   *   The local environment, already validated: ddev or lando.
    */
   protected function launchLogin(ConsoleIO $io, string $env, string $path) {
-    if (!in_array($env, ['ddev', 'lando'], TRUE)) {
-      $io->error('Unknown local environment. Set local_environment (ddev or lando) in fire.yml.');
-      return 1;
-    }
     $url = $this->localLoginUrl($env, '', $path);
     if (!$url) {
       $io->error('Could not generate a login link. Is Drupal installed?');
