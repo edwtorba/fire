@@ -2,8 +2,8 @@ This project uses the [FIRE](https://github.com/edwtorba/fire) toolkit for local
 
 # How to set up this site on your local machine
 1. Checkout the project's Git repository on your local machine (FIRE is ambivalent about where your Git repository is hosted).
-2. Install the FIRE Launcher on your computer (Recommended but optional)\
-   https://github.com/fourkitchens/fire-launcher \
+2. Install the `fire` shell helper on your computer (Recommended but optional)\
+   `curl -fsSL https://raw.githubusercontent.com/edwtorba/fire/3.x/assets/shell/fire.sh >> ~/."$(basename "$SHELL")"rc` \
 If you don't do this, then where any commands below say `fire`, instead call the executable within your project.\
 e.g. `./vendor/bin/fire`
 3. `composer install` to get the vendor code (including Fire) added to your machine.

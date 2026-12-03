@@ -19,15 +19,15 @@ FIRE is a standardized set of commands to run local [Drupal](https://www.drupal.
 
 # Install
 
-1. Install the FIRE Launcher on your computer (Recommended but optional)\
-https://github.com/fourkitchens/fire-launcher
+1. Install the `fire` shell helper on your computer (Recommended but optional)\
+See [Shell setup](#shell-setup) below.
 2. Install the commands package into your project\
 `composer require edwtorba/fire --dev`
 3. Create your `fire.yml` config file for the project\
 `fire init`
 4. Edit `fire.yml` and adjust the configuration.
 5. Check if fire is working\
-If you have installed the FIRE Launcher:
+If you have installed the shell helper:
 ```
 fire
 ```
@@ -40,9 +40,30 @@ fire
 6. Edit your project's README.md file and point to our [Project Documentation](./ProjectREADME.md)\
 If your project has other requirements to run FIRE commands (e.g. does your project also require Node and NVM?), then be sure to also list those in your project's README.md.
 
+# Shell setup
+
+The `fire` shell helper lets you run `fire` from any folder inside a project instead of typing `./vendor/bin/fire`. It looks for the closest `vendor/bin/fire` walking up from the current directory, so it works with any project that has FIRE installed.
+
+It works with bash and zsh on macOS, Linux and WSL. Install it once per computer:
+
+```
+curl -fsSL https://raw.githubusercontent.com/edwtorba/fire/3.x/assets/shell/fire.sh >> ~/."$(basename "$SHELL")"rc
+```
+
+Then open a new terminal and run `fire` inside any project.
+
+> The original [FIRE Launcher](https://github.com/fourkitchens/fire-launcher) only looks for `vendor/fourkitchens/fire`, so it does not work with this fork. Use the shell helper instead, and remove the launcher if you have it installed (e.g. `sudo rm /usr/local/bin/fire`).
+
+## New computer checklist
+
+1. Install PHP 8.3+, Composer and DDEV or Lando (on macOS: `brew install php composer ddev/ddev/ddev`).
+2. Install the shell helper (see above).
+3. Clone your project and run `composer install`.
+4. Run `fire` from anywhere inside the project.
+
 # Usage
 
-**With FIRE laucher installed:**
+**With the shell helper installed:**
 
 Example:
 
@@ -50,7 +71,7 @@ Example:
 fire build
 ```
 
-**Without the FIRE launcher installed:**
+**Without the shell helper installed:**
 
 Example:
 ```
