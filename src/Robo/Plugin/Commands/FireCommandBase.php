@@ -110,6 +110,35 @@ class FireCommandBase extends Tasks {
   }
 
   /**
+   * Builds the shell command that runs an npm script in the theme folder.
+   *
+   * Uses the theme's .nvmrc Node version when nvm is available.
+   * Protected so Robo doesn't register it as a command.
+   *
+   * @param string $themePath
+   *   Absolute path of the theme.
+   * @param string $script
+   *   The npm script to run, e.g. build or watch.
+   * @param bool $install
+   *   Whether to run `npm ci` before the script.
+   *
+   * @return string
+   *   The shell command.
+   */
+  protected function themeNpmCommand(string $themePath, string $script, bool $install) {
+    $steps = ['cd ' . escapeshellarg($themePath)];
+    if (file_exists($themePath . '/.nvmrc') && getenv('NVM_DIR')) {
+      $steps[] = '. "$NVM_DIR/nvm.sh"';
+      $steps[] = 'nvm install';
+    }
+    if ($install) {
+      $steps[] = 'npm ci';
+    }
+    $steps[] = 'npm run ' . escapeshellarg($script);
+    return implode(' && ', $steps);
+  }
+
+  /**
    * Generates a one-time login link on the local site with drush uli.
    *
    * Protected so Robo doesn't register it as a command.

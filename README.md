@@ -147,9 +147,15 @@ Example:
 
       Alias: `build-php`
 
-  - `local:build:theme`: Builds Projects theme.
+  - `local:theme:build`: Builds the project's theme: installs the npm dependencies (`npm ci`) and runs the script set in `local_theme_build_script`. Uses the theme's `.nvmrc` Node version when nvm is available.
 
-     Alias `build-theme`
+      Alias: `theme-build|tb`
+
+      The old names `build-theme` and `local:build:theme` still work.
+
+  - `local:theme:watch`: Watches the project's theme and rebuilds it on every change, running the script set in `local_theme_watch_script`. Installs the npm dependencies first only if `node_modules` is missing.
+
+      Alias: `theme-watch|tw|watch-theme`
 
   - `local:configure:export`: Exports sites configuration - none interaction required.
 
@@ -354,7 +360,9 @@ If you need to override some of the global settings latter for a specific env yo
 
 - `local_fe_theme_name`: **Optional setting**, the system will try to automatically get your theme, but you can always specify the theme you require to use.
 
-- `local_theme_build_script`: NPM script you are using to build your theme.
+- `local_theme_build_script`: NPM script you are using to build your theme (used by `fire theme-build`).
+
+- `local_theme_watch_script`: NPM script you are using to watch your theme (used by `fire theme-watch`).
 
 - `remote_platform`: Your Sites Remote platform. Currently available: pantheon, acquia
 
