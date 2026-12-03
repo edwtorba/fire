@@ -6,7 +6,7 @@ use Robo\Symfony\ConsoleIO;
 use Robo\Robo;
 
 /**
- * Provides a wrapper for Terminus, Acquia CLI, and Platform.sh CLI to get login URLs.
+ * Provides a wrapper for Terminus, Acquia CLI, Platform.sh CLI and SSH to get login URLs.
  */
 class PlatformUliCommand extends FireCommandBase {
 
@@ -32,7 +32,7 @@ class PlatformUliCommand extends FireCommandBase {
     $env = $args[0]; // First argument: environment (e.g., pr-123)
 
     // Get platform and site name information (Pantheon, Acquia, Platform.sh)
-    $platform = Robo::config()->get('remote_platform'); // Set in Robo config for your project
+    $platform = $this->getRemotePlatform(); // Set in fire.yml for your project.
     $remoteSiteName = Robo::config()->get('remote_sitename'); // Get the remote site name from the config
 
     // Check CLI tool status
@@ -53,8 +53,18 @@ class PlatformUliCommand extends FireCommandBase {
         $command = "acli drush $remoteSiteName.$env -- uli";
         break;
 
+      case 'ssh':
+        $settings = $this->sshEnvironment($env);
+        if (is_string($settings)) {
+          $io->error($settings);
+          return 1;
+        }
+        $uliArgs = 'uli' . ($settings['url'] ? ' --uri=' . escapeshellarg($settings['url']) : '');
+        $command = $this->sshDrushCommand($settings, $uliArgs);
+        break;
+
       case 'platformsh':
-        $command = "platform ssh --site=$remoteSiteName --env=$env drush uli";
+        $command = 'platform ssh --project=' . escapeshellarg($remoteSiteName) . ' --environment=' . escapeshellarg($env) . ' -- drush uli';
         break;
 
       default:
@@ -72,7 +82,7 @@ class PlatformUliCommand extends FireCommandBase {
   /**
    * Checks if the necessary CLI tools are installed for the given platform.
    *
-   * @param string $platform The platform (pantheon, acquia, platformsh).
+   * @param string $platform The platform (pantheon, acquia, platformsh, ssh).
    *
    * @return bool True if the CLI tools are found, false otherwise.
    */
@@ -84,6 +94,8 @@ class PlatformUliCommand extends FireCommandBase {
         return $this->getCliToolStatus('acli');
       case 'platformsh':
         return $this->getCliToolStatus('platform');
+      case 'ssh':
+        return $this->getCliToolStatus('ssh');
       default:
         return false;
     }

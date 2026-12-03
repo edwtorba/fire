@@ -13,7 +13,7 @@ FIRE
 **R**ebuilding of
 **E**nvironments.
 
-FIRE is a standardized set of commands to run local [Drupal](https://www.drupal.org/) environments, regardless of which Docker wrapper you use ([Lando](https://lando.dev/) or [DDEV](https://ddev.com/)), and regardless of where the live site is hosted ([Pantheon](https://pantheon.io/) or [Acquia](https://www.acquia.com/solutions/drupal-hosting)).  This means that every site that you work on will use the _same_ commands for things like getting a fresh database (`fire get-db`).  This makes it quicker and easier to get new people working on any of your sites.
+FIRE is a standardized set of commands to run local [Drupal](https://www.drupal.org/) environments, regardless of which Docker wrapper you use ([Lando](https://lando.dev/) or [DDEV](https://ddev.com/)), and regardless of where the live site is hosted ([Pantheon](https://pantheon.io/), [Acquia](https://www.acquia.com/solutions/drupal-hosting), [Platform.sh](https://platform.sh/) or any server reachable over SSH).  This means that every site that you work on will use the _same_ commands for things like getting a fresh database (`fire get-db`).  This makes it quicker and easier to get new people working on any of your sites.
 
 > **Note:** This is a fork of [fourkitchens/fire](https://github.com/fourkitchens/fire), published on Packagist as [`edwtorba/fire`](https://packagist.org/packages/edwtorba/fire).
 
@@ -99,6 +99,55 @@ Example:
 
     alias: `env-switch|switch|sw`
 
+  - `local:launch`: Opens the local site in your browser (lando, ddev).
+
+    alias: `launch|open`
+
+    Arguments:
+
+    `path`: (Optional) Path to open, e.g. `admin/content`.
+
+    Options:
+
+    `--login`: Opens a one-time login link for the admin account instead.
+
+    Usage Example:
+
+        fire launch
+        fire launch admin/content
+        fire launch --login
+
+  - `local:cache-rebuild`: Rebuilds all caches of the local site (`drush cr`).
+
+    alias: `cr|cache-rebuild`
+
+  - `local:uli`: Generates a one-time login link for the local site and opens it in your browser. Logs in as the admin account by default, or as any user by user ID, username or email.
+
+    alias: `uli|login`
+
+    Arguments:
+
+    `user`: (Optional) User ID, username or email.
+
+    Options:
+
+    `--path`: Path to open after logging in, e.g. `--path=admin/content`.
+
+    `--no-browser`: Only print the link, don't open it.
+
+    Usage Example:
+
+        fire uli
+        fire uli 5
+        fire uli editor
+        fire uli jane@example.com --path=admin/content
+
+  - `local:mailpit`: Opens Mailpit (or MailHog), where the emails sent by your local site are captured (lando, ddev).
+
+    alias: `mailpit|mail`
+
+    With Lando, your `.lando.yml` needs a `mailpit` or `mailhog` service.
+
   - `local:build`: Builds your Drupal Site from the scratch.
 
     Alias: `local-build, build`
@@ -123,9 +172,15 @@ Example:
 
       Alias: `build-php`
 
-  - `local:build:theme`: Builds Projects theme.
+  - `local:theme:build`: Builds the project's theme: installs the npm dependencies (`npm ci`) and runs the script set in `local_theme_build_script`. Uses the theme's `.nvmrc` Node version when nvm is available.
 
-     Alias `build-theme`
+      Alias: `theme-build|tb`
+
+      The old names `build-theme` and `local:build:theme` still work.
+
+  - `local:theme:watch`: Watches the project's theme and rebuilds it on every change, running the script set in `local_theme_watch_script`. Installs the npm dependencies first only if `node_modules` is missing.
+
+      Alias: `theme-watch|tw|watch-theme`
 
   - `local:configure:export`: Exports sites configuration - none interaction required.
 
@@ -163,13 +218,19 @@ Example:
 
     Alias: `get-db|db-get|getdb|dbget|get_db|db_get|local:db:get|local:get:db`
 
-  - `local:get-files`: Downloads the sites files from the remote source (Pantheon, acquia).
+    Options:
+
+     `--env`: Remote environment to download from, e.g. `--env=dev1`. Defaults to `remote_canonical_env`.
+
+  - `local:get-files`: Downloads the sites files from the remote source (Pantheon, Acquia, Platform.sh).
 
     Alias: `get-files|files-get|getfiles|filesget|get_files|files_get|pull-files|pull_files|local:file:get|local:get:files`
 
     Options:
 
      `--no-download`: Reuse your existing files copy in the reference folder and placing them in the files folder (Pantheon only).
+
+     `--env`: Remote environment to download from, e.g. `--env=dev1`. Defaults to `remote_canonical_env`.
 
   - `local:import-db`: Import database for local envs.
 
@@ -330,14 +391,59 @@ If you need to override some of the global settings latter for a specific env yo
 
 - `local_fe_theme_name`: **Optional setting**, the system will try to automatically get your theme, but you can always specify the theme you require to use.
 
-- `local_theme_build_script`: NPM script you are using to build your theme.
+- `local_theme_build_script`: NPM script you are using to build your theme (used by `fire theme-build`).
 
-- `remote_platform`: Your Sites Remote platform. Currently available: pantheon, acquia
+- `local_theme_watch_script`: NPM script you are using to watch your theme (used by `fire theme-watch`).
 
-- `remote_sitename`: Remote plaform Sites machine name.
+- `remote_platform`: Your Sites Remote platform. Currently available: pantheon, acquia, platformsh (`platform` and `upsun` are accepted as aliases), ssh (`custom` is accepted as an alias).
+
+- `remote_files_mount`: **Optional setting, Platform.sh only**. The files mount that `fire get-files` downloads. Default: `web/sites/default/files`.
+
+- `remote_environments`: **Required for the `ssh` platform**. The servers FIRE downloads from, one entry per environment. See [Custom servers over SSH](#custom-servers-over-ssh).
+
+- `remote_sitename`: Remote platform site machine name (on Platform.sh, the project ID).
 
 - `remote_canonical_env`: Remote platform canonical env (The env to pull files and database from).
 
+## Custom servers over SSH
+
+Use `remote_platform: ssh` for sites hosted on your own server (a VPS, a dedicated server) with SSH access. Define one entry per environment, for example a Pantheon-like layout with `live`, `test` and `dev1` to `dev3`:
+
+```yaml
+remote_platform: ssh
+remote_canonical_env: live
+remote_environments:
+  live:
+    ssh: deploy@203.0.113.10       # user@host, or an alias from ~/.ssh/config
+    path: /var/www/mysite/live     # Project root on the server (where composer.json lives)
+    url: https://example.com       # Optional: used by `fire platform:uli`
+    port: 22                       # Optional
+  test:
+    ssh: deploy@203.0.113.10
+    path: /var/www/mysite/test
+  dev1:
+    ssh: deploy@203.0.113.10
+    path: /var/www/mysite/dev1
+  dev2:
+    ssh: deploy@203.0.113.10
+    path: /var/www/mysite/dev2
+  dev3:
+    ssh: deploy@203.0.113.10
+    path: /var/www/mysite/dev3
+```
+
+Optional keys per environment: `drush` (default `vendor/bin/drush`) and `files` (default `web/sites/default/files`), both relative to `path` or absolute. `drush` must be the path to the Drush executable only, without arguments, and `~` is not expanded.
+
+What each command does:
+
+- `fire get-db`: runs `drush sql:dump` on the server and streams the gzipped dump to `reference/site-db.sql.gz`. Only the data of cache, session and lock tables is skipped; watchdog logs are kept, so you can review remote errors locally.
+- `fire get-files`: downloads the files with `rsync`. Your local files folder becomes an exact copy of the server's; Drupal's generated folders at the root of the files directory (`css`, `js`, `php`, `styles`) are skipped; uploaded folders with the same name deeper in the tree are still downloaded.
+- `fire platform:uli live`: prints a one-time login link for that environment.
+- Use `--env` to pull from another environment: `fire get-db --env=dev1`.
+
+**FIRE only reads from your servers, it never changes anything on them.**
+
+Requirements: SSH access with a key (no password prompts), Drush on the server (any Composer-based Drupal site has it) and `rsync` on your computer.
 
 # Development
 

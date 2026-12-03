@@ -39,7 +39,7 @@ class LocalBuildCommand extends FireCommandBase {
 
     // Building the theme is least likely to succeed, so we run it last.  
     // If it fails, at least you'll have a functional local install.
-    $tasks->addTask($this->taskExec($this->getFireExecutable() . ' local:build:theme'));
+    $tasks->addTask($this->taskExec($this->getFireExecutable() . ' local:theme:build'));
     
     return $tasks;
   }

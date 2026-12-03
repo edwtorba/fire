@@ -3,7 +3,6 @@
 namespace Fire\Robo\Plugin\Commands;
 
 use Robo\Symfony\ConsoleIO;
-use Fire\Robo\Plugin\Commands\FireCommandBase;
 use Robo\Robo;
 
 /**
@@ -12,27 +11,25 @@ use Robo\Robo;
 class ThemeWatchCommand extends FireCommandBase {
 
   /**
-   * Builds Projects theme.
+   * Watches the project's theme and rebuilds it on every change.
+   *
+   * Installs the npm dependencies first only if node_modules is missing.
    *
    * Usage Example: fire theme-watch
    *
    * @command local:theme:watch
-   * @aliases theme-watch, watch-theme, tw
-   *
+   * @aliases theme-watch, tw, watch-theme
    */
   public function themeWatch(ConsoleIO $io) {
+    $script = Robo::config()->get('local_theme_watch_script');
+    if (empty($script)) {
+      $io->error('No watch script configured. Add "local_theme_watch_script" to your fire.yml (or fire.local.yml), e.g.: local_theme_watch_script: watch');
+      return 1;
+    }
     $root = $this->getThemePath();
-    $npmCommand = Robo::config()->get('local_theme_watch_script') ?: '';
-    $command = 'cd ' . $root . ' && npm run ' . $npmCommand;
-
-    if (empty($npmCommand)) {
-      $io->say('You have not configured any command for "theme watch" please add the variable "local_theme_watch_script" to your fire.yml (or fire.local.yml) configuration file.');
-    }
-    elseif (file_exists($root . '/.nvmrc') && getenv('NVM_DIR')) {
-      $command = 'export NVM_DIR=$HOME/.nvm && . $NVM_DIR/nvm.sh && cd ' . $root . ' && nvm install && npm ci && npm run ' . $npmCommand;
-    }
-
-    $this->taskExec($command)->run();
+    $install = !is_dir($root . '/node_modules');
+    $command = $this->themeNpmCommand($root, $script, $install);
+    return $this->taskExec($command)->run();
   }
 
 }

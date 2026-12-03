@@ -12,7 +12,7 @@ e.g. `./vendor/bin/fire`
 ```
 fire build
 ```
-This will call many other FIRE commands in the ideal order to get you up and running (`build-php`, `build-js`, `build-theme`, `get-db`, `import-db`, etc.).  If any one of these commands fails, you can try to re-run it with more verbose output to get more details `fire <command> -v`.
+This will call many other FIRE commands in the ideal order to get you up and running (`build-php`, `build-js`, `theme-build`, `get-db`, `import-db`, etc.).  If any one of these commands fails, you can try to re-run it with more verbose output to get more details `fire <command> -v`.
 
 # To see a list of all available commands
 Just run `fire`
@@ -26,10 +26,13 @@ Here we show the short-form alias.  Each of these also has a long-form full name
 * `fire stop`
 * `fire build`
 * `fire build-php`
-* `fire build-theme`
+* `fire theme-build`
+* `fire theme-watch`
 * `fire get-db`
 * `fire import-db`
 * `fire drush`
+* `fire cr`
+* `fire uli`
 * `fire cex`
 * `fire cim`
 * `fire xdebug:enable`
