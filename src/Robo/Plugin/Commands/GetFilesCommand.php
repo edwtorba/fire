@@ -116,7 +116,8 @@ class GetFilesCommand extends FireCommandBase {
    * Only downloads (server -> local). The local files folder becomes an exact
    * copy of the server's: local files that don't exist on the server are
    * deleted locally. Nothing is ever changed on the server. Generated
-   * folders (css, js, php, styles) are skipped, Drupal rebuilds them.
+   * folders at the root of the files directory (css, js, php, styles) are
+   * skipped, Drupal rebuilds them.
    */
   private function getFilesSsh(ConsoleIO $io, $tasks, string $remoteEnv, string $destFilesFolder) {
     if (!$this->getCliToolStatus('rsync')) {
@@ -128,8 +129,11 @@ class GetFilesCommand extends FireCommandBase {
     }
     $source = $settings['ssh'] . ':' . rtrim($settings['path'], '/') . '/' . trim($settings['files'], '/') . '/';
     $io->say('Syncing files from the ' . $remoteEnv . ' environment (' . $settings['ssh'] . ')...');
+    // Exclusions start with "/" so they only match Drupal's generated folders
+    // at the root of the files directory, not uploaded folders with the same
+    // name deeper in the tree (e.g. documents/styles/).
     $cmd = 'rsync -az --delete'
-      . ' --exclude=css/ --exclude=js/ --exclude=php/ --exclude=styles/'
+      . ' --exclude=/css/ --exclude=/js/ --exclude=/php/ --exclude=/styles/'
       . ' -e ' . escapeshellarg($this->sshBinary($settings))
       . ' ' . escapeshellarg($source)
       . ' ' . escapeshellarg(rtrim($destFilesFolder, '/') . '/');

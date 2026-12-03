@@ -437,7 +437,7 @@ Optional keys per environment: `drush` (default `vendor/bin/drush`) and `files` 
 What each command does:
 
 - `fire get-db`: runs `drush sql:dump` on the server and streams the gzipped dump to `reference/site-db.sql.gz`. Only the data of cache, session and lock tables is skipped; watchdog logs are kept, so you can review remote errors locally.
-- `fire get-files`: downloads the files with `rsync`. Your local files folder becomes an exact copy of the server's; generated folders (`css`, `js`, `php`, `styles`) are skipped.
+- `fire get-files`: downloads the files with `rsync`. Your local files folder becomes an exact copy of the server's; Drupal's generated folders at the root of the files directory (`css`, `js`, `php`, `styles`) are skipped; uploaded folders with the same name deeper in the tree are still downloaded.
 - `fire platform:uli live`: prints a one-time login link for that environment.
 - Use `--env` to pull from another environment: `fire get-db --env=dev1`.
 
