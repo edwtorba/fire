@@ -6,7 +6,7 @@ use Robo\Symfony\ConsoleIO;
 use Robo\Robo;
 
 /**
- * Provides a wrapper for Terminus, Acquia CLI, and Platform.sh CLI to get login URLs.
+ * Provides a wrapper for Terminus, Acquia CLI, Platform.sh CLI and SSH to get login URLs.
  */
 class PlatformUliCommand extends FireCommandBase {
 
@@ -53,6 +53,16 @@ class PlatformUliCommand extends FireCommandBase {
         $command = "acli drush $remoteSiteName.$env -- uli";
         break;
 
+      case 'ssh':
+        $settings = $this->sshEnvironment($env);
+        if (is_string($settings)) {
+          $io->error($settings);
+          return 1;
+        }
+        $uliArgs = 'uli' . ($settings['url'] ? ' --uri=' . escapeshellarg($settings['url']) : '');
+        $command = $this->sshDrushCommand($settings, $uliArgs);
+        break;
+
       case 'platformsh':
         $command = 'platform ssh --project=' . escapeshellarg($remoteSiteName) . ' --environment=' . escapeshellarg($env) . ' -- drush uli';
         break;
@@ -72,7 +82,7 @@ class PlatformUliCommand extends FireCommandBase {
   /**
    * Checks if the necessary CLI tools are installed for the given platform.
    *
-   * @param string $platform The platform (pantheon, acquia, platformsh).
+   * @param string $platform The platform (pantheon, acquia, platformsh, ssh).
    *
    * @return bool True if the CLI tools are found, false otherwise.
    */
@@ -84,6 +94,8 @@ class PlatformUliCommand extends FireCommandBase {
         return $this->getCliToolStatus('acli');
       case 'platformsh':
         return $this->getCliToolStatus('platform');
+      case 'ssh':
+        return $this->getCliToolStatus('ssh');
       default:
         return false;
     }

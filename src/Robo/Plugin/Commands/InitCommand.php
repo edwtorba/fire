@@ -34,9 +34,15 @@ class InitCommand extends FireCommandBase {
       $wizardMode = $io->choice('Would you like run the step by step Configuration Wirzard or simply paste a fire.yml template file over your local enviroment root?', ['wizard', 'template'], 0);
 
       if ($wizardMode === 'wizard') {
-        $remotePlatoformName = $io->choice('In which platform is your site being hosted?', ['pantheon', 'acquia', 'platformsh']);
+        $remotePlatoformName = $io->choice('In which platform is your site being hosted?', ['pantheon', 'acquia', 'platformsh', 'ssh']);
+        $sshEnvironment = NULL;
+        if ($remotePlatoformName === 'ssh') {
+          $sshHost = $io->ask("SSH connection for the server, e.g. deploy@203.0.113.10 or an alias from ~/.ssh/config");
+          $sshPath = $io->ask("Absolute path of the project on the server (the folder that contains composer.json), e.g. /var/www/mysite");
+          $sshEnvironment = ['ssh' => $sshHost, 'path' => $sshPath];
+        }
         $remoteSiteMachineName = $io->ask("What's your site machine name over the remote plaform?\n On Pantheon you can get it with: terminus site:list. On Platform.sh, use the project ID: platform project:list");
-        $remoteCanicalEnv = $io->ask("Which Remote enviroment you would like to use as your canonical source to setup your local enviroment?\n Typically live (Pantheon), prod (Acquia) or main (Platform.sh) are the best options");
+        $remoteCanicalEnv = $io->ask("Which Remote enviroment you would like to use as your canonical source to setup your local enviroment?\n Typically live (Pantheon, SSH), prod (Acquia) or main (Platform.sh) are the best options");
 
         $themes = scandir($this->getDrupalRoot() . '/themes/custom/');
         foreach($themes as $key => $folder) {
@@ -74,6 +80,9 @@ class InitCommand extends FireCommandBase {
         }
         if ($remoteCanicalEnv) {
           $fireConfig['remote_canonical_env'] = $remoteCanicalEnv;
+        }
+        if ($sshEnvironment && $remoteCanicalEnv) {
+          $fireConfig['remote_environments'][$remoteCanicalEnv] = $sshEnvironment;
         }
         if ($localThemeBuildScript) {
           $fireConfig['local_theme_build_script'] = $localThemeBuildScript;

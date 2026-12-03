@@ -112,17 +112,98 @@ class FireCommandBase extends Tasks {
   /**
    * Returns the configured remote platform, normalized.
    *
-   * Accepts "platform" and "upsun" as aliases of "platformsh".
+   * Accepts "platform" and "upsun" as aliases of "platformsh", and "custom"
+   * as an alias of "ssh".
    *
    * @return string
-   *   One of: pantheon, acquia, platformsh, or the raw configured value.
+   *   One of: pantheon, acquia, platformsh, ssh, or the raw configured value.
    */
   public function getRemotePlatform() {
     $platform = strtolower((string) Robo::config()->get('remote_platform'));
     if (in_array($platform, ['platform', 'upsun'], TRUE)) {
       return 'platformsh';
     }
+    if ($platform === 'custom') {
+      return 'ssh';
+    }
     return $platform;
+  }
+
+  /**
+   * Returns the remote environment to use: the --env option or the canonical one.
+   *
+   * @param string|null $env
+   *   The environment passed with --env, if any.
+   *
+   * @return string
+   *   The environment name.
+   */
+  public function getRemoteEnv(?string $env = NULL) {
+    return $env ?: (string) Robo::config()->get('remote_canonical_env');
+  }
+
+  /**
+   * Returns the settings of an SSH environment from fire.yml.
+   *
+   * Protected so Robo doesn't register it as a command.
+   *
+   * @param string $env
+   *   The environment name, e.g. live, test, dev1.
+   *
+   * @return array|string
+   *   The environment settings with defaults applied, or an error message.
+   */
+  protected function sshEnvironment(string $env) {
+    $environments = Robo::config()->get('remote_environments') ?: [];
+    if (empty($environments[$env])) {
+      $available = $environments ? implode(', ', array_keys($environments)) : 'none';
+      return "The \"$env\" environment is not defined in remote_environments in fire.yml. Available: $available.";
+    }
+    $settings = $environments[$env] + [
+      'port' => NULL,
+      'url' => NULL,
+      'drush' => 'vendor/bin/drush',
+      'files' => 'web/sites/default/files',
+    ];
+    if (empty($settings['ssh']) || empty($settings['path'])) {
+      return "The \"$env\" environment needs both \"ssh\" and \"path\" in fire.yml.";
+    }
+    return $settings;
+  }
+
+  /**
+   * Builds the SSH options (port) for an SSH environment.
+   *
+   * Protected so Robo doesn't register it as a command.
+   *
+   * @param array $settings
+   *   The environment settings from sshEnvironment().
+   *
+   * @return string
+   *   The ssh command with its options, without the host.
+   */
+  protected function sshBinary(array $settings) {
+    return $settings['port'] ? 'ssh -p ' . (int) $settings['port'] : 'ssh';
+  }
+
+  /**
+   * Builds a command that runs Drush on an SSH environment.
+   *
+   * Only read-only Drush commands must be used with this helper: FIRE never
+   * changes anything on the remote server.
+   * Protected so Robo doesn't register it as a command.
+   *
+   * @param array $settings
+   *   The environment settings from sshEnvironment().
+   * @param string $drushArgs
+   *   The Drush command and its arguments, already escaped.
+   *
+   * @return string
+   *   The local shell command.
+   */
+  protected function sshDrushCommand(array $settings, string $drushArgs) {
+    $remote = 'cd ' . escapeshellarg($settings['path']) . ' && ' . $settings['drush'] . ' ' . $drushArgs;
+    return $this->sshBinary($settings) . ' ' . escapeshellarg($settings['ssh']) . ' ' . escapeshellarg($remote);
   }
 
   /**

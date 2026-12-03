@@ -4,7 +4,7 @@ local_theme_build_script: build
 # Indicate the NPM command to run the Theme watch.
 local_theme_watch_script: watch
 
-# Set the name of platform where your site is currently running, available options: pantheon, acquia, platformsh
+# Set the name of platform where your site is currently running, available options: pantheon, acquia, platformsh, ssh
 remote_platform: pantheon
 
 # Remote plaform Sites machine name.
@@ -24,3 +24,27 @@ remote_canonical_env: live
 
 # (Optional setting, Platform.sh only) Files mount to download with `fire get-files`. Default: web/sites/default/files
 #remote_files_mount: web/sites/default/files
+
+# (Optional setting, SSH only) Servers reachable over SSH (e.g. a custom VPS).
+# Each environment needs "ssh" (user@host or an alias from ~/.ssh/config) and
+# "path" (the project root on the server, where composer.json lives).
+# Optional keys: port, url (used by drush uli), drush (default:
+# vendor/bin/drush), files (default: web/sites/default/files).
+# FIRE only reads from these servers, it never changes anything on them.
+#remote_environments:
+#  live:
+#    ssh: deploy@203.0.113.10
+#    path: /var/www/mysite/live
+#    url: https://example.com
+#  test:
+#    ssh: deploy@203.0.113.10
+#    path: /var/www/mysite/test
+#  dev1:
+#    ssh: deploy@203.0.113.10
+#    path: /var/www/mysite/dev1
+#  dev2:
+#    ssh: deploy@203.0.113.10
+#    path: /var/www/mysite/dev2
+#  dev3:
+#    ssh: deploy@203.0.113.10
+#    path: /var/www/mysite/dev3

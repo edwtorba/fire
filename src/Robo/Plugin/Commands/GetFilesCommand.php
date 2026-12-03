@@ -11,20 +11,22 @@ use Robo\Robo;
 class GetFilesCommand extends FireCommandBase {
 
   /**
-   * Downloads the sites files from the remote source (Pantheon, Acquia, Platform.sh).
+   * Downloads the sites files from the remote source (Pantheon, Acquia, Platform.sh, SSH).
    *
-   * Usage Example: fire local:files:get
+   * Usage Example: fire get-files
+   * Usage Example: fire get-files --env=dev1
    *
    * @command local:get-files
    * @aliases gf, get-files, getfiles
-   * @usage fire local:files:get
+   * @usage fire get-files [--env=ENV]
    * @option $no-download Reuse your existing files copy in the reference folder and placing them in the files folder (Pantheon only).
+   * @option env Remote environment to download from. Defaults to remote_canonical_env.
    */
-  public function getFiles(ConsoleIO $io, $opts = ['no-download' => FALSE]) {
+  public function getFiles(ConsoleIO $io, $opts = ['no-download' => FALSE, 'env' => NULL]) {
     $tasks = $this->collectionBuilder($io);
     $remotePlatform = $this->getRemotePlatform();
     $remoteSiteName = Robo::config()->get('remote_sitename');
-    $remoteEnv = Robo::config()->get('remote_canonical_env');
+    $remoteEnv = $this->getRemoteEnv($opts['env']);
     $origFilesFolder = $this->getlocalEnvRoot() . '/reference';
     $destFilesFolder = $this->getDrupalRoot() . '/sites/default/files';
 
@@ -50,6 +52,9 @@ class GetFilesCommand extends FireCommandBase {
         break;
       case 'platformsh':
         $tasks = $this->getFilesPlatformsh($io, $tasks, $remoteSiteName, $remoteEnv, $destFilesFolder);
+        break;
+      case 'ssh':
+        $tasks = $this->getFilesSsh($io, $tasks, $remoteEnv, $destFilesFolder);
         break;
       case 'pantheon':
       default:
@@ -101,6 +106,33 @@ class GetFilesCommand extends FireCommandBase {
       . ' --target=' . escapeshellarg($destFilesFolder)
       . ' --project=' . escapeshellarg($remoteSiteName)
       . ' --environment=' . escapeshellarg($remoteEnv);
+    $tasks->addTask($this->taskExec($cmd));
+    return $tasks;
+  }
+
+  /**
+   * Helper function to get files from a server over SSH with rsync.
+   *
+   * Only downloads (server -> local). The local files folder becomes an exact
+   * copy of the server's: local files that don't exist on the server are
+   * deleted locally. Nothing is ever changed on the server. Generated
+   * folders (css, js, php, styles) are skipped, Drupal rebuilds them.
+   */
+  private function getFilesSsh(ConsoleIO $io, $tasks, string $remoteEnv, string $destFilesFolder) {
+    if (!$this->getCliToolStatus('rsync')) {
+      return 'rsync is not installed, please install it to download files over SSH.';
+    }
+    $settings = $this->sshEnvironment($remoteEnv);
+    if (is_string($settings)) {
+      return $settings;
+    }
+    $source = $settings['ssh'] . ':' . rtrim($settings['path'], '/') . '/' . trim($settings['files'], '/') . '/';
+    $io->say('Syncing files from the ' . $remoteEnv . ' environment (' . $settings['ssh'] . ')...');
+    $cmd = 'rsync -az --delete'
+      . ' --exclude=css/ --exclude=js/ --exclude=php/ --exclude=styles/'
+      . ' -e ' . escapeshellarg($this->sshBinary($settings))
+      . ' ' . escapeshellarg($source)
+      . ' ' . escapeshellarg(rtrim($destFilesFolder, '/') . '/');
     $tasks->addTask($this->taskExec($cmd));
     return $tasks;
   }
