@@ -99,6 +99,30 @@ Example:
 
     alias: `env-switch|switch|sw`
 
+  - `local:launch`: Opens the local site in your browser (lando, ddev).
+
+    alias: `launch|open`
+
+    Arguments:
+
+    `path`: (Optional) Path to open, e.g. `admin/content`.
+
+    Options:
+
+    `--login`: Opens a one-time login link for the admin account instead.
+
+    Usage Example:
+
+        fire launch
+        fire launch admin/content
+        fire launch --login
+
+  - `local:mailpit`: Opens Mailpit (or MailHog), where the emails sent by your local site are captured (lando, ddev).
+
+    alias: `mailpit|mail`
+
+    With Lando, your `.lando.yml` needs a `mailpit` or `mailhog` service.
+
   - `local:build`: Builds your Drupal Site from the scratch.
 
     Alias: `local-build, build`

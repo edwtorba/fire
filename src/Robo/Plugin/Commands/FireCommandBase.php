@@ -109,4 +109,106 @@ class FireCommandBase extends Tasks {
     return $this->vendorPath;
   }
 
+  /**
+   * Generates a one-time login link on the local site with drush uli.
+   *
+   * Protected so Robo doesn't register it as a command.
+   *
+   * @param string $env
+   *   The local environment: ddev or lando.
+   * @param string $user
+   *   Optional user ID, username or email. Empty for the admin account (uid 1).
+   * @param string $path
+   *   Optional path to redirect to after logging in.
+   *
+   * @return string|null
+   *   The login URL, or NULL if it could not be generated.
+   */
+  protected function localLoginUrl(string $env, string $user = '', string $path = '') {
+    $task = $this->taskExec($env . ' drush user:login')->printOutput(FALSE);
+    if ($path !== '') {
+      $task->arg(ltrim($path, '/'));
+    }
+    if ($user !== '') {
+      if (preg_match('/^\d+$/', $user)) {
+        $task->option('uid', $user, '=');
+      }
+      elseif (str_contains($user, '@')) {
+        $task->option('mail', $user, '=');
+      }
+      else {
+        $task->option('name', $user, '=');
+      }
+    }
+    $result = $task->run();
+    $url = trim($result->getMessage());
+    if (!$result->wasSuccessful() || !preg_match('#^https?://\S+$#', $url)) {
+      return NULL;
+    }
+    return $url;
+  }
+
+  /**
+   * Opens a URL in the default browser of the host machine.
+   *
+   * Protected so Robo doesn't register it as a command.
+   *
+   * @param string $url
+   *   The URL to open.
+   *
+   * @return \Robo\Result
+   *   The result of the open command.
+   */
+  protected function openUrl(string $url) {
+    switch (PHP_OS_FAMILY) {
+      case 'Darwin':
+        $opener = 'open';
+        break;
+
+      case 'Windows':
+        $opener = 'start ""';
+        break;
+
+      default:
+        // WSL provides wslview to open URLs in the Windows browser.
+        $opener = $this->getCliToolStatus('wslview') ? 'wslview' : 'xdg-open';
+    }
+    return $this->taskExec($opener)->arg($url)->printOutput(FALSE)->run();
+  }
+
+  /**
+   * Returns the first URL of a Lando service, preferring HTTPS.
+   *
+   * Protected so Robo doesn't register it as a command.
+   *
+   * @param string[] $serviceNames
+   *   Service names to look for, in order of preference.
+   *
+   * @return string|null
+   *   The service URL without a trailing slash, or NULL if not found.
+   */
+  protected function landoServiceUrl(array $serviceNames) {
+    $result = $this->taskExec('lando info --format=json')
+      ->printOutput(FALSE)
+      ->run();
+    if (!$result->wasSuccessful()) {
+      return NULL;
+    }
+    $services = json_decode($result->getMessage(), TRUE);
+    if (!is_array($services)) {
+      return NULL;
+    }
+    foreach ($serviceNames as $serviceName) {
+      foreach ($services as $service) {
+        if (($service['service'] ?? '') !== $serviceName || empty($service['urls'])) {
+          continue;
+        }
+        $urls = $service['urls'];
+        usort($urls, fn ($a, $b) => str_starts_with($b, 'https://') <=> str_starts_with($a, 'https://'));
+        return rtrim($urls[0], '/');
+      }
+    }
+    return NULL;
+  }
+
 }
