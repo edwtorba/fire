@@ -127,7 +127,11 @@ class GetFilesCommand extends FireCommandBase {
     if (is_string($settings)) {
       return $settings;
     }
-    $source = $settings['ssh'] . ':' . rtrim($settings['path'], '/') . '/' . trim($settings['files'], '/') . '/';
+    // "files" can be absolute, or relative to the project path.
+    $filesPath = str_starts_with($settings['files'], '/')
+      ? $settings['files']
+      : rtrim($settings['path'], '/') . '/' . $settings['files'];
+    $source = $settings['ssh'] . ':' . rtrim($filesPath, '/') . '/';
     $io->say('Syncing files from the ' . $remoteEnv . ' environment (' . $settings['ssh'] . ')...');
     // Exclusions start with "/" so they only match Drupal's generated folders
     // at the root of the files directory, not uploaded folders with the same
