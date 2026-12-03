@@ -35,7 +35,7 @@ class GetFilesCommand extends FireCommandBase {
 
     // Creating files the folder if not exists.
     if (!file_exists($destFilesFolder)) {
-      $this->taskFilesystemStack()->mkdir($destFilesFolder);
+      $tasks->addTask($this->taskFilesystemStack()->mkdir($destFilesFolder));
     }
     else {
       // Removing all existing files from files folder.
