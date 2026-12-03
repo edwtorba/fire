@@ -32,7 +32,7 @@ class PlatformUliCommand extends FireCommandBase {
     $env = $args[0]; // First argument: environment (e.g., pr-123)
 
     // Get platform and site name information (Pantheon, Acquia, Platform.sh)
-    $platform = Robo::config()->get('remote_platform'); // Set in Robo config for your project
+    $platform = $this->getRemotePlatform(); // Set in fire.yml for your project.
     $remoteSiteName = Robo::config()->get('remote_sitename'); // Get the remote site name from the config
 
     // Check CLI tool status
@@ -54,7 +54,7 @@ class PlatformUliCommand extends FireCommandBase {
         break;
 
       case 'platformsh':
-        $command = "platform ssh --site=$remoteSiteName --env=$env drush uli";
+        $command = 'platform ssh --project=' . escapeshellarg($remoteSiteName) . ' --environment=' . escapeshellarg($env) . ' -- drush uli';
         break;
 
       default:

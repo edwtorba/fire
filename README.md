@@ -13,7 +13,7 @@ FIRE
 **R**ebuilding of
 **E**nvironments.
 
-FIRE is a standardized set of commands to run local [Drupal](https://www.drupal.org/) environments, regardless of which Docker wrapper you use ([Lando](https://lando.dev/) or [DDEV](https://ddev.com/)), and regardless of where the live site is hosted ([Pantheon](https://pantheon.io/) or [Acquia](https://www.acquia.com/solutions/drupal-hosting)).  This means that every site that you work on will use the _same_ commands for things like getting a fresh database (`fire get-db`).  This makes it quicker and easier to get new people working on any of your sites.
+FIRE is a standardized set of commands to run local [Drupal](https://www.drupal.org/) environments, regardless of which Docker wrapper you use ([Lando](https://lando.dev/) or [DDEV](https://ddev.com/)), and regardless of where the live site is hosted ([Pantheon](https://pantheon.io/), [Acquia](https://www.acquia.com/solutions/drupal-hosting) or [Platform.sh](https://platform.sh/)).  This means that every site that you work on will use the _same_ commands for things like getting a fresh database (`fire get-db`).  This makes it quicker and easier to get new people working on any of your sites.
 
 > **Note:** This is a fork of [fourkitchens/fire](https://github.com/fourkitchens/fire), published on Packagist as [`edwtorba/fire`](https://packagist.org/packages/edwtorba/fire).
 
@@ -193,7 +193,7 @@ Example:
 
     Alias: `get-db|db-get|getdb|dbget|get_db|db_get|local:db:get|local:get:db`
 
-  - `local:get-files`: Downloads the sites files from the remote source (Pantheon, acquia).
+  - `local:get-files`: Downloads the sites files from the remote source (Pantheon, Acquia, Platform.sh).
 
     Alias: `get-files|files-get|getfiles|filesget|get_files|files_get|pull-files|pull_files|local:file:get|local:get:files`
 
@@ -364,9 +364,11 @@ If you need to override some of the global settings latter for a specific env yo
 
 - `local_theme_watch_script`: NPM script you are using to watch your theme (used by `fire theme-watch`).
 
-- `remote_platform`: Your Sites Remote platform. Currently available: pantheon, acquia
+- `remote_platform`: Your Sites Remote platform. Currently available: pantheon, acquia, platformsh (`platform` and `upsun` are accepted as aliases).
 
-- `remote_sitename`: Remote plaform Sites machine name.
+- `remote_files_mount`: **Optional setting, Platform.sh only**. The files mount that `fire get-files` downloads. Default: `web/sites/default/files`.
+
+- `remote_sitename`: Remote platform site machine name (on Platform.sh, the project ID).
 
 - `remote_canonical_env`: Remote platform canonical env (The env to pull files and database from).
 

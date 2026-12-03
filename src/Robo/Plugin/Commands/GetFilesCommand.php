@@ -11,7 +11,7 @@ use Robo\Robo;
 class GetFilesCommand extends FireCommandBase {
 
   /**
-   * Downloads the sites files from the remote source (Pantheon, acquia).
+   * Downloads the sites files from the remote source (Pantheon, Acquia, Platform.sh).
    *
    * Usage Example: fire local:files:get
    *
@@ -22,7 +22,7 @@ class GetFilesCommand extends FireCommandBase {
    */
   public function getFiles(ConsoleIO $io, $opts = ['no-download' => FALSE]) {
     $tasks = $this->collectionBuilder($io);
-    $remotePlatform = Robo::config()->get('remote_platform');
+    $remotePlatform = $this->getRemotePlatform();
     $remoteSiteName = Robo::config()->get('remote_sitename');
     $remoteEnv = Robo::config()->get('remote_canonical_env');
     $origFilesFolder = $this->getlocalEnvRoot() . '/reference';
@@ -47,6 +47,9 @@ class GetFilesCommand extends FireCommandBase {
     switch ($remotePlatform) {
       case 'acquia':
         $tasks = $this->getFilesAcquia($io, $tasks, $remoteSiteName, $remoteEnv);
+        break;
+      case 'platformsh':
+        $tasks = $this->getFilesPlatformsh($io, $tasks, $remoteSiteName, $remoteEnv, $destFilesFolder);
         break;
       case 'pantheon':
       default:
@@ -78,6 +81,27 @@ class GetFilesCommand extends FireCommandBase {
     else {
       return 'Your Local env doesnt have a valid acquia project structure, your drupal root should be the "docroot" folder.';
     }
+    return $tasks;
+  }
+
+  /**
+   * Helper function to get files from Platform.sh.
+   *
+   * Downloads the files mount (default: web/sites/default/files, configurable
+   * with "remote_files_mount" in fire.yml) into the local files folder.
+   */
+  private function getFilesPlatformsh(ConsoleIO $io, $tasks, $remoteSiteName, $remoteEnv, $destFilesFolder) {
+    if (!$this->getCliToolStatus('platform')) {
+      return 'Platform.sh CLI is not installed, please install and configure it: https://docs.platform.sh/administration/cli.html';
+    }
+    $mount = Robo::config()->get('remote_files_mount') ?: 'web/sites/default/files';
+    $io->say('Syncing files from the ' . $remoteEnv . ' environment...');
+    $cmd = 'platform mount:download --yes'
+      . ' --mount=' . escapeshellarg($mount)
+      . ' --target=' . escapeshellarg($destFilesFolder)
+      . ' --project=' . escapeshellarg($remoteSiteName)
+      . ' --environment=' . escapeshellarg($remoteEnv);
+    $tasks->addTask($this->taskExec($cmd));
     return $tasks;
   }
 

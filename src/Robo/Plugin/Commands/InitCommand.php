@@ -34,9 +34,9 @@ class InitCommand extends FireCommandBase {
       $wizardMode = $io->choice('Would you like run the step by step Configuration Wirzard or simply paste a fire.yml template file over your local enviroment root?', ['wizard', 'template'], 0);
 
       if ($wizardMode === 'wizard') {
-        $remotePlatoformName = $io->choice('In which platform is your site being hosted?', ['pantheon', 'acquia']);
-        $remoteSiteMachineName = $io->ask("What's your site machine name over the remote plaform?\n If your site is being host in pantheon you could use the CLI tool terminus to get that info with the command: terminus site:list");
-        $remoteCanicalEnv = $io->ask("Which Remote enviroment you would like to use as your canonical source to setup your local enviroment?\n Tipically live (for pantheon) or prod (For acquia) are the best options");
+        $remotePlatoformName = $io->choice('In which platform is your site being hosted?', ['pantheon', 'acquia', 'platformsh']);
+        $remoteSiteMachineName = $io->ask("What's your site machine name over the remote plaform?\n On Pantheon you can get it with: terminus site:list. On Platform.sh, use the project ID: platform project:list");
+        $remoteCanicalEnv = $io->ask("Which Remote enviroment you would like to use as your canonical source to setup your local enviroment?\n Typically live (Pantheon), prod (Acquia) or main (Platform.sh) are the best options");
 
         $themes = scandir($this->getDrupalRoot() . '/themes/custom/');
         foreach($themes as $key => $folder) {

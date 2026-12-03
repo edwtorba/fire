@@ -4,7 +4,7 @@ local_theme_build_script: build
 # Indicate the NPM command to run the Theme watch.
 local_theme_watch_script: watch
 
-# Set the name of platform where your site is currently running, available options: pantheon, acquia
+# Set the name of platform where your site is currently running, available options: pantheon, acquia, platformsh
 remote_platform: pantheon
 
 # Remote plaform Sites machine name.
@@ -21,3 +21,6 @@ remote_canonical_env: live
 
 # (Optional setting), default VRT tool to use. Options: backstop, playwright.
 #vrt_tool: backstop
+
+# (Optional setting, Platform.sh only) Files mount to download with `fire get-files`. Default: web/sites/default/files
+#remote_files_mount: web/sites/default/files

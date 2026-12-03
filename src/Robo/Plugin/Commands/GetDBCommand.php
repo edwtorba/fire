@@ -23,7 +23,7 @@ class GetDBCommand extends FireCommandBase {
    */
   public function getDB(ConsoleIO $io, array $args) {
     $cmd = '';
-    $remotePlatform = Robo::config()->get('remote_platform');
+    $remotePlatform = $this->getRemotePlatform();
     $remoteSiteName = Robo::config()->get('remote_sitename');
     $remoteEnv = Robo::config()->get('remote_canonical_env');
     $dbFolder = $this->getLocalEnvRoot() . '/reference';
@@ -40,6 +40,17 @@ class GetDBCommand extends FireCommandBase {
         }
         else {
           return 'Acquia CLI is not installed, please install and configure it: https://docs.acquia.com/acquia-cli/install/';
+        }
+        break;
+      case 'platformsh':
+        if ($this->getCliToolStatus('platform')) {
+          $cmd = 'platform db:dump --gzip --yes'
+            . ' --file=' . escapeshellarg($dbFolder . '/site-db.sql.gz')
+            . ' --project=' . escapeshellarg($remoteSiteName)
+            . ' --environment=' . escapeshellarg($remoteEnv);
+        }
+        else {
+          return 'Platform.sh CLI is not installed, please install and configure it: https://docs.platform.sh/administration/cli.html';
         }
         break;
       case 'pantheon':

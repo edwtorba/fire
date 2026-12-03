@@ -110,6 +110,22 @@ class FireCommandBase extends Tasks {
   }
 
   /**
+   * Returns the configured remote platform, normalized.
+   *
+   * Accepts "platform" and "upsun" as aliases of "platformsh".
+   *
+   * @return string
+   *   One of: pantheon, acquia, platformsh, or the raw configured value.
+   */
+  public function getRemotePlatform() {
+    $platform = strtolower((string) Robo::config()->get('remote_platform'));
+    if (in_array($platform, ['platform', 'upsun'], TRUE)) {
+      return 'platformsh';
+    }
+    return $platform;
+  }
+
+  /**
    * Builds the shell command that runs an npm script in the theme folder.
    *
    * Uses the theme's .nvmrc Node version when nvm is available.
