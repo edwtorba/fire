@@ -85,22 +85,40 @@ class GetDBCommand extends FireCommandBase {
   /**
    * Helper function to get the database from a server over SSH.
    *
-   * Runs a read-only `drush sql:dump` on the server and streams the gzipped
-   * dump to the local reference folder. Only the data of cache, session and
-   * lock tables is skipped; watchdog logs are kept so errors from the remote
-   * site can be reviewed locally.
+   * Runs a read-only `drush sql:dump` on the server and downloads it to the
+   * local reference folder. Only the data of cache, session and lock tables is
+   * skipped; watchdog logs are kept so errors from the remote site can be
+   * reviewed locally.
+   *
+   * The dump is written to a temporary .sql file first and only compressed
+   * into $dumpFile when Drush succeeded, so a failed or partial dump is never
+   * left where `fire import-db` would pick it up. The transfer is compressed
+   * by SSH (-C), so nothing is piped on the server and the command's exit
+   * status is Drush's.
    */
   private function getDbSsh(ConsoleIO $io, $tasks, array $settings, string $remoteEnv, string $dumpFile) {
     $io->say('Downloading the database from the ' . $remoteEnv . ' environment (' . $settings['ssh'] . ')...');
+    $sqlFile = preg_replace('/\.gz$/', '', $dumpFile) . '.part';
     $structureTables = escapeshellarg('cache,cache_*,sessions,semaphore');
-    $cmd = $this->sshDrushCommand($settings, 'sql:dump --structure-tables-list=' . $structureTables . ' | gzip -c')
-      . ' > ' . escapeshellarg($dumpFile);
-    $tasks->addTask($this->taskExec($cmd));
-    // A failed remote dump still produces a tiny, valid gzip file: catch it.
-    $tasks->addCode(function () use ($dumpFile) {
+    $dumpCmd = $this->sshDrushCommand($settings, 'sql:dump --structure-tables-list=' . $structureTables, TRUE)
+      . ' > ' . escapeshellarg($sqlFile);
+
+    $tasks->addCode(function () use ($io, $dumpCmd, $sqlFile, $dumpFile) {
+      $exitCode = 0;
+      passthru($dumpCmd, $exitCode);
       clearstatcache();
-      if (!file_exists($dumpFile) || filesize($dumpFile) < 1024) {
-        throw new \RuntimeException('The database dump is empty. Check the SSH access, the "path" and "drush" settings in fire.yml, and that Drush works on the server.');
+      if ($exitCode !== 0 || !file_exists($sqlFile) || filesize($sqlFile) === 0) {
+        @unlink($sqlFile);
+        $io->error('The database dump failed (exit code ' . $exitCode . '). Check the SSH access, the "path" and "drush" settings in fire.yml, and that Drush works on the server.');
+        return $exitCode ?: 1;
+      }
+      $gzipCode = 0;
+      passthru('gzip -c ' . escapeshellarg($sqlFile) . ' > ' . escapeshellarg($dumpFile), $gzipCode);
+      @unlink($sqlFile);
+      if ($gzipCode !== 0) {
+        @unlink($dumpFile);
+        $io->error('Could not compress the database dump.');
+        return $gzipCode;
       }
       return 0;
     });

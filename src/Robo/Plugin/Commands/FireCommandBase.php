@@ -172,18 +172,21 @@ class FireCommandBase extends Tasks {
   }
 
   /**
-   * Builds the SSH options (port) for an SSH environment.
+   * Builds the SSH options (port, compression) for an SSH environment.
    *
    * Protected so Robo doesn't register it as a command.
    *
    * @param array $settings
    *   The environment settings from sshEnvironment().
+   * @param bool $compress
+   *   Whether to compress the data sent over the connection (ssh -C).
    *
    * @return string
    *   The ssh command with its options, without the host.
    */
-  protected function sshBinary(array $settings) {
-    return $settings['port'] ? 'ssh -p ' . (int) $settings['port'] : 'ssh';
+  protected function sshBinary(array $settings, bool $compress = FALSE) {
+    $ssh = $compress ? 'ssh -C' : 'ssh';
+    return $settings['port'] ? $ssh . ' -p ' . (int) $settings['port'] : $ssh;
   }
 
   /**
@@ -196,14 +199,18 @@ class FireCommandBase extends Tasks {
    * @param array $settings
    *   The environment settings from sshEnvironment().
    * @param string $drushArgs
-   *   The Drush command and its arguments, already escaped.
+   *   The Drush command and its arguments, already escaped. Don't pipe its
+   *   output on the server: the exit status of the pipe would hide Drush
+   *   failures.
+   * @param bool $compress
+   *   Whether to compress the data sent over the connection (ssh -C).
    *
    * @return string
-   *   The local shell command.
+   *   The local shell command. Its exit status is the exit status of Drush.
    */
-  protected function sshDrushCommand(array $settings, string $drushArgs) {
+  protected function sshDrushCommand(array $settings, string $drushArgs, bool $compress = FALSE) {
     $remote = 'cd ' . escapeshellarg($settings['path']) . ' && ' . $settings['drush'] . ' ' . $drushArgs;
-    return $this->sshBinary($settings) . ' ' . escapeshellarg($settings['ssh']) . ' ' . escapeshellarg($remote);
+    return $this->sshBinary($settings, $compress) . ' ' . escapeshellarg($settings['ssh']) . ' ' . escapeshellarg($remote);
   }
 
   /**
