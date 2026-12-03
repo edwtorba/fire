@@ -117,6 +117,31 @@ Example:
         fire launch admin/content
         fire launch --login
 
+  - `local:cache-rebuild`: Rebuilds all caches of the local site (`drush cr`).
+
+    alias: `cr|cache-rebuild`
+
+  - `local:uli`: Generates a one-time login link for the local site and opens it in your browser. Logs in as the admin account by default, or as any user by user ID, username or email.
+
+    alias: `uli|login`
+
+    Arguments:
+
+    `user`: (Optional) User ID, username or email.
+
+    Options:
+
+    `--path`: Path to open after logging in, e.g. `--path=admin/content`.
+
+    `--no-browser`: Only print the link, don't open it.
+
+    Usage Example:
+
+        fire uli
+        fire uli 5
+        fire uli editor
+        fire uli jane@example.com --path=admin/content
+
   - `local:mailpit`: Opens Mailpit (or MailHog), where the emails sent by your local site are captured (lando, ddev).
 
     alias: `mailpit|mail`

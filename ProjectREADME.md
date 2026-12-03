@@ -31,6 +31,8 @@ Here we show the short-form alias.  Each of these also has a long-form full name
 * `fire get-db`
 * `fire import-db`
 * `fire drush`
+* `fire cr`
+* `fire uli`
 * `fire cex`
 * `fire cim`
 * `fire xdebug:enable`
