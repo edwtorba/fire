@@ -209,7 +209,9 @@ class FireCommandBase extends Tasks {
    *   The local shell command. Its exit status is the exit status of Drush.
    */
   protected function sshDrushCommand(array $settings, string $drushArgs, bool $compress = FALSE) {
-    $remote = 'cd ' . escapeshellarg($settings['path']) . ' && ' . $settings['drush'] . ' ' . $drushArgs;
+    // The Drush executable is quoted on its own: quoting the whole remote
+    // command only protects it from the local shell, not the remote one.
+    $remote = 'cd ' . escapeshellarg($settings['path']) . ' && ' . escapeshellarg($settings['drush']) . ' ' . $drushArgs;
     return $this->sshBinary($settings, $compress) . ' ' . escapeshellarg($settings['ssh']) . ' ' . escapeshellarg($remote);
   }
 

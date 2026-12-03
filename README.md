@@ -432,7 +432,7 @@ remote_environments:
     path: /var/www/mysite/dev3
 ```
 
-Optional keys per environment: `drush` (default `vendor/bin/drush`) and `files` (default `web/sites/default/files`), both relative to `path`.
+Optional keys per environment: `drush` (default `vendor/bin/drush`) and `files` (default `web/sites/default/files`), both relative to `path` or absolute. `drush` must be the path to the Drush executable only, without arguments, and `~` is not expanded.
 
 What each command does:
 

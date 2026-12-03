@@ -28,8 +28,9 @@ remote_canonical_env: live
 # (Optional setting, SSH only) Servers reachable over SSH (e.g. a custom VPS).
 # Each environment needs "ssh" (user@host or an alias from ~/.ssh/config) and
 # "path" (the project root on the server, where composer.json lives).
-# Optional keys: port, url (used by drush uli), drush (default:
-# vendor/bin/drush), files (default: web/sites/default/files).
+# Optional keys: port, url (used by drush uli), drush (path to the Drush
+# executable, without arguments; default: vendor/bin/drush), files (default:
+# web/sites/default/files).
 # FIRE only reads from these servers, it never changes anything on them.
 #remote_environments:
 #  live:
