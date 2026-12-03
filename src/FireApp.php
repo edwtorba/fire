@@ -2,6 +2,7 @@
 
 namespace Fire;
 
+use Composer\InstalledVersions;
 use Robo\Common\ConfigAwareTrait;
 use \Robo\Config\Config;
 use Robo\Robo;
@@ -62,8 +63,7 @@ class FireApp {
 
     // Create applicaton.
     $this->setConfig($config);
-    $appVersion = trim(file_get_contents(dirname(__DIR__, 1) . '/VERSION'));
-    $this->application = new Application(self::APPLICATION_NAME, $appVersion);
+    $this->application = new Application(self::APPLICATION_NAME, $this->getAppVersion());
 
     // Create and configure container.
     $container = Robo::createContainer($this->application, $config);
@@ -119,6 +119,23 @@ class FireApp {
     else {
       return FALSE;
     }
+  }
+
+  /**
+   * Returns the installed FIRE version, as reported by Composer.
+   *
+   * The version comes from the git tag Composer installed (e.g. 3.2.0), or
+   * the branch name for development installs (e.g. dev-3.x), so it never
+   * needs to be updated by hand.
+   *
+   * @return string
+   *   The FIRE version.
+   */
+  private function getAppVersion() {
+    if (class_exists(InstalledVersions::class) && InstalledVersions::isInstalled(self::REPOSITORY)) {
+      return InstalledVersions::getPrettyVersion(self::REPOSITORY) ?? 'dev';
+    }
+    return 'dev';
   }
 
 }
